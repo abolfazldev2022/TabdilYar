@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- connect-src 'self' مرورگر را از ارسال هر داده‌ای به سرور دیگر منع می‌کند -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>تبدیل‌یار | تبدیل عکس و ویدیو در مرورگر</title>
+  <meta name="description" content="تبدیل فرمت عکس و ویدیو مستقیماً داخل مرورگر، بدون آپلود و بدون نصب نرم‌افزار.">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme-init.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- مجموعه آیکون‌ها -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 13.7-3.6L20 8M20 3v5h-5M20 15a8 8 0 0 1-13.7 3.6L4 16M4 21v-5h5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4ZM4 7l8 4 8-4M12 11v10"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+        <span>تبدیل‌یار</span>
+      </a>
+      <nav class="main-nav" aria-label="منوی اصلی">
+        <a href="#images" data-nav="images"><svg class="icon"><use href="#i-image"/></svg><span>تبدیل عکس</span></a>
+        <a href="#videos" data-nav="videos"><svg class="icon"><use href="#i-video"/></svg><span>تبدیل ویدیو</span></a>
+      </nav>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="تغییر تم">
+        <svg class="icon theme-moon"><use href="#i-moon"/></svg>
+        <svg class="icon theme-sun"><use href="#i-sun"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <noscript><p class="notice notice-danger">برای استفاده از تبدیل‌یار باید JavaScript فعال باشد.</p></noscript>
+    <p id="fileProtocolNotice" class="notice notice-danger container" hidden></p>
+
+    <!-- Hero -->
+    <section id="home" class="hero container">
+      <h1>فایل‌هات رو به <span class="accent">هر فرمتی که می‌خوای</span> تبدیل کن!</h1>
+      <p class="lead">با تبدیل‌یار، تصاویر و ویدیوهای خودت رو به‌سادگی و بدون نیاز به نصب نرم‌افزار تبدیل کن. همه‌چیز مستقیماً داخل مرورگر خودت انجام می‌شه.</p>
+      <p class="privacy-pill"><svg class="icon"><use href="#i-shield"/></svg>فایل‌های شما برای تبدیل به هیچ سروری ارسال نمی‌شن؛ پردازش مستقیماً روی دستگاه خودتون انجام می‌شه.</p>
+
+      <div class="hero-cards">
+        <a class="hero-card hero-card-image" href="#images">
+          <span class="hero-icon"><svg class="icon"><use href="#i-image"/></svg></span>
+          <h2>تبدیل تصاویر</h2>
+          <p>چند عکس را یک‌جا تبدیل کن، اندازه‌شان را تغییر بده و حجمشان را کم کن.</p>
+          <span class="chips" dir="ltr"><b>JPG</b><b>PNG</b><b>WebP</b><b>AVIF</b><b>ورودی HEIC</b></span>
+          <span class="btn btn-primary">شروع تبدیل <svg class="icon"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="hero-card hero-card-video" href="#videos">
+          <span class="hero-icon"><svg class="icon"><use href="#i-video"/></svg></span>
+          <h2>تبدیل ویدیو</h2>
+          <p>فرمت را عوض کن، ویدیو را برش بزن، صدا را حذف کن یا GIF متحرک بساز.</p>
+          <span class="chips" dir="ltr"><b>MP4</b><b>MKV</b><b>WebM</b><b>MOV</b><b>GIF</b></span>
+          <span class="btn btn-light">شروع تبدیل <svg class="icon"><use href="#i-arrow"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- تبدیل تصاویر -->
+    <section id="images" class="section container" aria-labelledby="imagesTitle">
+      <div class="section-head">
+        <h2 id="imagesTitle"><svg class="icon"><use href="#i-image"/></svg>تبدیل تصاویر</h2>
+        <p>ورودی: JPG، PNG، WebP، GIF، BMP، TIFF، SVG، AVIF، ICO و HEIC/HEIF</p>
+      </div>
+
+      <div id="imageDrop" class="dropzone" tabindex="0" role="button" aria-label="انتخاب تصویر">
+        <svg class="icon icon-xl"><use href="#i-upload"/></svg>
+        <strong>تصویرها را اینجا رها کن</strong>
+        <span>یا کلیک کن و از دستگاهت انتخاب کن (چند فایل هم‌زمان)</span>
+        <input id="imageInput" type="file" multiple accept="image/*,.heic,.heif,.tif,.tiff,.ico,.svg,.avif" hidden>
+      </div>
+
+      <div id="imageWorkspace" class="workspace" hidden>
+        <div class="workspace-files">
+          <div class="toolbar">
+            <span id="imageCount" class="muted"></span>
+            <button id="imageAddMore" class="btn btn-ghost btn-sm" type="button">افزودن فایل</button>
+            <button id="imageClear" class="btn btn-ghost btn-sm danger" type="button"><svg class="icon"><use href="#i-trash"/></svg>حذف همه</button>
+          </div>
+          <ul id="imageList" class="file-list"></ul>
+        </div>
+
+        <form id="imageSettings" class="panel settings">
+          <h3>تنظیمات خروجی</h3>
+          <fieldset>
+            <legend>فرمت خروجی</legend>
+            <div id="imageFormats" class="format-grid" role="radiogroup"></div>
+            <p id="imageFormatNote" class="hint"></p>
+          </fieldset>
+
+          <label class="field" id="qualityField">
+            <span>کیفیت <output id="qualityOut"></output></span>
+            <input id="quality" type="range" min="10" max="100" value="85">
+            <small class="hint">هرچه کیفیت کمتر باشد، فشرده‌سازی بیشتر و حجم کمتر است.</small>
+          </label>
+
+          <div class="row">
+            <label class="field"><span>عرض (px)</span><input id="width" type="number" min="1" max="16000" placeholder="اصلی" dir="ltr"></label>
+            <label class="field"><span>ارتفاع (px)</span><input id="height" type="number" min="1" max="16000" placeholder="اصلی" dir="ltr"></label>
+          </div>
+          <label class="check"><input id="keepRatio" type="checkbox" checked> حفظ نسبت ابعاد (هر تصویر داخل کادر جا می‌شود)</label>
+
+          <label class="field inline" id="bgField"><span>رنگ پس‌زمینه برای بخش‌های شفاف</span><input id="bgColor" type="color" value="#ffffff"></label>
+
+          <button id="imageConvert" class="btn btn-primary btn-block" type="button">تبدیل تصویر</button>
+          <div id="imageProgress" class="progress-wrap" hidden>
+            <progress id="imageProgressBar" max="1" value="0"></progress>
+            <span id="imageStatus" class="muted" role="status"></span>
+            <button id="imageCancel" class="btn btn-ghost btn-sm danger" type="button">لغو</button>
+          </div>
+          <button id="imageZip" class="btn btn-outline btn-block" type="button" hidden><svg class="icon"><use href="#i-download"/></svg>دانلود همه (ZIP)</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- تبدیل ویدیو -->
+    <section id="videos" class="section container" aria-labelledby="videosTitle">
+      <div class="section-head">
+        <h2 id="videosTitle"><svg class="icon"><use href="#i-video"/></svg>تبدیل ویدیو</h2>
+        <p>موتور FFmpeg داخل مرورگر اجرا می‌شود. بار اول حدود ۳۲ مگابایت دانلود می‌شود و ممکن است کمی طول بکشد.</p>
+      </div>
+
+      <div id="videoDrop" class="dropzone" tabindex="0" role="button" aria-label="انتخاب ویدیو">
+        <svg class="icon icon-xl"><use href="#i-upload"/></svg>
+        <strong>ویدیو را اینجا رها کن</strong>
+        <span>MP4، MKV، WebM، MOV، AVI، WMV، FLV، MPEG، 3GP یا GIF متحرک</span>
+        <input id="videoInput" type="file" accept="video/*,image/gif,.mkv,.avi,.wmv,.flv,.mpg,.mpeg,.3gp,.ts,.m4v,.mov" hidden>
+      </div>
+
+      <div id="videoWorkspace" class="workspace" hidden>
+        <div class="workspace-files">
+          <div class="panel">
+            <div class="preview-box">
+              <video id="videoPreview" controls playsinline preload="metadata"></video>
+              <img id="gifPreview" alt="پیش‌نمایش GIF ورودی" hidden>
+              <p id="noPreview" class="muted" hidden>مرورگر شما این فرمت را پخش نمی‌کند، ولی موتور تبدیل احتمالاً آن را می‌خواند.</p>
+            </div>
+            <dl id="videoInfo" class="info-grid"></dl>
+            <div class="toolbar">
+              <button id="videoAnalyze" class="btn btn-ghost btn-sm" type="button">بررسی Codecها با موتور</button>
+              <button id="videoReplace" class="btn btn-ghost btn-sm" type="button">انتخاب فایل دیگر</button>
+              <button id="videoRemove" class="btn btn-ghost btn-sm danger" type="button"><svg class="icon"><use href="#i-trash"/></svg>حذف</button>
+            </div>
+            <p id="videoMemory" class="notice notice-warn" hidden></p>
+          </div>
+
+          <div id="videoResult" class="panel result" hidden>
+            <h3>خروجی آماده است</h3>
+            <div class="preview-box">
+              <video id="outputVideo" controls playsinline></video>
+              <img id="outputGif" alt="GIF خروجی" hidden>
+              <p id="outputNoPreview" class="muted" hidden>مرورگر شما پخش‌کننده‌ی این فرمت را ندارد. فایل را دانلود کن و با پخش‌کننده‌ای مثل VLC باز کن.</p>
+            </div>
+            <dl id="outputInfo" class="info-grid"></dl>
+            <div class="toolbar">
+              <a id="videoDownload" class="btn btn-primary"><svg class="icon"><use href="#i-download"/></svg>دانلود فایل</a>
+              <button id="videoAgain" class="btn btn-outline" type="button">تبدیل دوباره با تنظیمات دیگر</button>
+              <button id="videoRestart" class="btn btn-ghost" type="button">شروع از اول</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="videoSettings" class="panel settings">
+          <h3>تنظیمات خروجی</h3>
+          <fieldset>
+            <legend>فرمت خروجی</legend>
+            <div id="videoFormats" class="format-grid" role="radiogroup"></div>
+          </fieldset>
+          <div class="row">
+            <label class="field" data-for="video"><span>Codec تصویر</span><select id="vcodec" dir="ltr"></select></label>
+            <label class="field" data-for="video"><span>رزولوشن</span>
+              <select id="resolution"><option value="0">Original</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field" data-for="video"><span>کنترل کیفیت</span>
+              <select id="rateMode"><option value="preset">سطح کیفیت</option><option value="crf">CRF / Q دستی</option><option value="bitrate">Bitrate ثابت</option></select>
+            </label>
+            <label class="field" data-for="video" id="presetField"><span>کیفیت خروجی</span>
+              <select id="qualityPreset"><option value="high">بالا</option><option value="medium" selected>متوسط</option><option value="low">کم‌حجم</option></select>
+            </label>
+            <label class="field" data-for="video" id="crfField" hidden><span id="crfLabel">CRF</span><input id="crf" type="number" dir="ltr"></label>
+            <label class="field" data-for="video" id="bitrateField" hidden><span>Bitrate (kbps)</span><input id="bitrate" type="number" min="100" max="50000" value="2000" dir="ltr"></label>
+          </div>
+          <label class="field" data-for="video"><span>نرخ فریم (FPS)</span>
+            <select id="fps"><option value="0">اصلی</option><option value="60">60</option><option value="30">30</option><option value="25">25</option><option value="24">24</option><option value="15">15</option></select>
+          </label>
+          <label class="field" data-for="video"><span>صدا</span>
+            <select id="audioMode"><option value="encode">حفظ صدا (سازگار با فرمت خروجی)</option><option value="copy">کپی صدای اصلی بدون تغییر</option><option value="remove">حذف صدا</option></select>
+          </label>
+
+          <div class="row" data-for="gif" hidden>
+            <label class="field"><span>FPS گیف</span><select id="gifFps"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>24</option></select></label>
+            <label class="field"><span>عرض گیف (px)</span><input id="gifWidth" type="number" min="64" max="1280" value="480" dir="ltr"></label>
+          </div>
+
+          <fieldset>
+            <legend>برش (ثانیه یا 00:01:30)</legend>
+            <div class="row">
+              <label class="field"><span>شروع</span><input id="trimStart" type="text" placeholder="0" dir="ltr" inputmode="decimal"></label>
+              <label class="field"><span>پایان</span><input id="trimEnd" type="text" placeholder="انتها" dir="ltr" inputmode="decimal"></label>
+            </div>
+            <div class="toolbar">
+              <button id="markStart" class="btn btn-ghost btn-sm" type="button">شروع = لحظه‌ی فعلی پلیر</button>
+              <button id="markEnd" class="btn btn-ghost btn-sm" type="button">پایان = لحظه‌ی فعلی پلیر</button>
+            </div>
+          </fieldset>
+
+          <p id="videoFormatNote" class="hint"></p>
+          <button id="videoConvert" class="btn btn-primary btn-block" type="button">تبدیل ویدیو</button>
+          <div id="videoProgress" class="progress-wrap" hidden>
+            <progress id="videoProgressBar" max="1"></progress>
+            <span id="videoStatus" class="muted" role="status"></span>
+            <button id="videoCancel" class="btn btn-ghost btn-sm danger" type="button">لغو پردازش</button>
+          </div>
+          <p id="videoError" class="notice notice-danger" role="alert" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- تاریخچه -->
+    <section id="history" class="section container" aria-labelledby="historyTitle">
+      <div class="section-head">
+        <h2 id="historyTitle"><svg class="icon"><use href="#i-clock"/></svg>تاریخچه تبدیل‌ها</h2>
+        <p>فقط مشخصات تبدیل (نه خود فایل‌ها) در همین مرورگر ذخیره می‌شود.</p>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="tabs" role="group" aria-label="فیلتر تاریخچه">
+            <button type="button" data-filter="all" aria-pressed="true">همه</button>
+            <button type="button" data-filter="image" aria-pressed="false">عکس</button>
+            <button type="button" data-filter="video" aria-pressed="false">ویدیو</button>
+          </div>
+          <button id="historyClear" class="btn btn-ghost btn-sm danger" type="button">پاک کردن تاریخچه</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="whyTitle">
+      <h2 id="whyTitle" class="center">چرا تبدیل‌یار؟</h2>
+      <div class="features">
+        <article class="panel"><svg class="icon icon-xl"><use href="#i-box"/></svg><h3>بدون نصب</h3><p>نرم‌افزاری نصب نمی‌کنی و حسابی نمی‌سازی.</p></article>
+        <article class="panel"><svg class="icon icon-xl"><use href="#i-globe"/></svg><h3>مستقیم در مرورگر</h3><p>تبدیل با منابع دستگاه خودت انجام می‌شود.</p></article>
+        <article class="panel"><svg class="icon icon-xl"><use href="#i-shield"/></svg><h3>حریم خصوصی</h3><p>فایل‌ها آپلود نمی‌شوند و سیاست امنیتی سایت اتصال به سرور دیگر را می‌بندد.</p></article>
+        <article class="panel"><svg class="icon icon-xl"><use href="#i-bolt"/></svg><h3>ساده و سریع</h3><p>فایل را رها کن، فرمت را انتخاب کن، دانلود کن.</p></article>
+      </div>
+    </section>
+
+    <section id="faq" class="section container faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle" class="center">سوالات متداول</h2>
+      <details class="panel"><summary>آیا برای استفاده از سایت باید ثبت‌نام کنم؟</summary><p>نه. هیچ ثبت‌نام یا ورودی وجود ندارد.</p></details>
+      <details class="panel"><summary>آیا فایل‌های من به سرور ارسال می‌شوند؟</summary><p>نه. خود سایت و کتابخانه‌هایش از همین آدرس دانلود می‌شوند (CDN خارجی استفاده نشده) و بعد همه‌ی پردازش روی دستگاه تو انجام می‌شود. میزبان سایت (مثلاً GitHub Pages) مثل هر وب‌سایتی بازدید صفحه را می‌بیند، ولی محتوای فایل‌هایت را دریافت نمی‌کند.</p></details>
+      <details class="panel"><summary>چه فرمت‌هایی پشتیبانی می‌شوند؟</summary><p>عکس: خروجی JPG، PNG، WebP، AVIF، GIF (ثابت)، BMP، TIFF و ICO؛ ورودی علاوه بر این‌ها SVG و HEIC. ساخت SVG و HEIC ممکن نیست. ویدیو: خروجی MP4، MKV، WebM، MOV، AVI، WMV، FLV، MPEG، 3GP و GIF متحرک.</p></details>
+      <details class="panel"><summary>چرا تبدیل بعضی فایل‌ها زمان بیشتری می‌برد؟</summary><p>فشرده‌سازی دوباره‌ی ویدیو سنگین است و نسخه‌ی مرورگری FFmpeg روی یک هسته و بدون شتاب‌دهنده‌ی گرافیکی اجرا می‌شود؛ معمولاً چند برابر کندتر از نرم‌افزار نصبی است. اگر فقط می‌خواهی قالب فایل عوض شود، گزینه‌ی «کپی بدون فشرده‌سازی» بسیار سریع‌تر است.</p><p>رمزگذاری H.265 و VP9 در این نسخه ناپایدار است و غیرفعال شده؛ ویدیوی ورودی AV1 هم رمزگشایی نمی‌شود.</p></details>
+      <details class="panel"><summary>آیا امکان تبدیل ویدیوهای حجیم وجود دارد؟</summary><p>تا حدی. حافظه‌ی مرورگر محدود است (موتور حداکثر حدود ۲ گیگابایت) و حجم نامحدود پشتیبانی نمی‌شود. فایل‌های چندصد مگابایتی معمولاً روی کامپیوتر قابل تبدیل‌اند، ولی روی موبایل ممکن است تب بسته شود. برش، کاهش رزولوشن و حالت کپی کمک می‌کنند.</p></details>
+      <details class="panel"><summary>چرا بعضی فرمت‌ها در مرورگر من قابل انتخاب نیستند؟</summary><p>برنامه پیش از نمایش، توان مرورگر و موتور را بررسی می‌کند. اگر رمزگذار یک فرمت موجود نباشد، آن گزینه غیرفعال می‌شود تا فایل اشتباه تحویل نگیری.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand" href="#home"><span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span><span>تبدیل‌یار</span></a>
+        <p>ابزار رایگان تبدیل عکس و ویدیو که فایل‌هایت را روی دستگاه خودت نگه می‌دارد.</p>
+      </div>
+      <nav aria-label="پیوندهای پایین صفحه">
+        <a href="#images">تبدیل تصاویر</a><a href="#videos">تبدیل ویدیو</a><a href="#faq">سوالات متداول</a><a href="vendor/licenses/README.txt">مجوز کتابخانه‌ها</a>
+      </nav>
+    </div>
+    <p class="copyright">© <span id="year"></span> تبدیل‌یار</p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
